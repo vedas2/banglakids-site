@@ -702,12 +702,12 @@ canvas {
     text-align: center; overflow: hidden; padding: 4%;
 }
 .book-page.bk-current { display: flex; }
-.bk-letter { font-size: 42cqw; line-height: 1.1; color: #e53935; font-weight: bold; }
-.bk-sound  { font-size: 8cqw; color: #00897b; font-weight: bold; }
-.bk-emoji  { font-size: 26cqw; line-height: 1.1; }
-.bk-word   { font-size: 14cqw; font-weight: bold; color: #333; }
+.bk-letter { font-size: 30cqw; line-height: 1.15; color: #e53935; font-weight: bold; }
+.bk-sound  { font-size: 6.5cqw; line-height: 1.15; color: #00897b; font-weight: bold; }
+.bk-emoji  { font-size: 18cqw; line-height: 1.15; }
+.bk-word   { font-size: 11cqw; line-height: 1.2; font-weight: bold; color: #333; }
 .bk-hl     { color: #e53935; }
-.bk-meaning { font-size: 6cqw; color: #777; }
+.bk-meaning { font-size: 5cqw; line-height: 1.2; color: #777; }
 .bk-title  { font-size: 14cqw; font-weight: bold; color: #e53935; }
 .bk-sub    { font-size: 8cqw; color: #00897b; }
 
