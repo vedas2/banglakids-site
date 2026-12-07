@@ -1,0 +1,96 @@
+// Service worker: precaches the app shell so BanglaKids works fully offline.
+// Bump CACHE_VERSION whenever any precached file changes so installed copies update.
+// (scripts/check.py verifies this list matches the files on disk.)
+const CACHE_VERSION = "v1";
+const CACHE_NAME = "banglakids-" + CACHE_VERSION;
+
+const PRECACHE = [
+  "./",
+  "index.html",
+  "manifest.json",
+  "data/book.js",
+  "data/consonants.js",
+  "data/daily-words-2.js",
+  "data/daily-words-3.js",
+  "data/daily-words-4.js",
+  "data/daily-words.js",
+  "data/group1.js",
+  "data/group2.js",
+  "data/group3.js",
+  "data/group4.js",
+  "data/group5.js",
+  "data/group6.js",
+  "data/printables-images.js",
+  "data/printables.js",
+  "data/story-monkey-emoji.js",
+  "data/story-monkey-photo.js",
+  "data/vowels.js",
+  "shared/book-engine.js",
+  "shared/daily-word-engine.js",
+  "shared/game-engine.js",
+  "shared/match-game-engine.js",
+  "shared/printables-engine.js",
+  "shared/registry.js",
+  "shared/router.js",
+  "shared/story-engine.js",
+  "shared/voice.js",
+  "shared/word-game-engine.js",
+  "shared/word-quiz-engine.js",
+  "shared/styles.css",
+  "images/a.png",
+  "images/aa.png",
+  "images/ae.png",
+  "images/aw.png",
+  "images/ee.png",
+  "images/eee.png",
+  "images/ko.svg",
+  "images/o.png",
+  "images/oi.png",
+  "images/ou.png",
+  "images/ri.png",
+  "images/uu.png",
+  "images/uuu.png",
+  "images/ক_trace.png",
+  "icons/apple-touch-icon.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png"
+];
+
+self.addEventListener("install", (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then((cache) => cache.addAll(PRECACHE))
+            .then(() => self.skipWaiting())
+    );
+});
+
+self.addEventListener("activate", (event) => {
+    event.waitUntil(
+        caches.keys()
+            .then((keys) => Promise.all(
+                keys.filter((k) => k.startsWith("banglakids-") && k !== CACHE_NAME)
+                    .map((k) => caches.delete(k))
+            ))
+            .then(() => self.clients.claim())
+    );
+});
+
+self.addEventListener("fetch", (event) => {
+    const req = event.request;
+    if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+
+    // Cache-first; anything not precached (e.g. audio/*.mp3 voice files) is cached on first use.
+    event.respondWith(
+        caches.match(req, { ignoreSearch: true }).then((hit) => {
+            if (hit) return hit;
+            return fetch(req).then((res) => {
+                if (res.ok && res.status === 200) {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+                }
+                return res;
+            }).catch(() => (req.mode === "navigate" ? caches.match("index.html") : Response.error()));
+        })
+    );
+});
