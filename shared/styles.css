@@ -571,12 +571,45 @@ canvas {
     min-height: 200px;
 }
 
+.printable-image {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    min-height: 200px;
+}
+
+.printable-image svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.printable-emoji {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5.5rem;
+    line-height: 1;
+}
+
 .printable-sentence {
     font-size: 1.4rem;
     font-weight: bold;
     color: #1b5e20;
     margin-bottom: 6px;
     line-height: 1.3;
+}
+
+.printable-pronunciation {
+    font-size: 1rem;
+    font-style: italic;
+    color: #1976d2;
+    margin-bottom: 6px;
 }
 
 .printable-sentence-en {
@@ -621,7 +654,8 @@ canvas {
         height: calc(50vh - 20px);
     }
 
-    .printable-image-placeholder {
+    .printable-image-placeholder,
+    .printable-image {
         flex: 1;
         margin-bottom: 8px;
     }
@@ -631,7 +665,69 @@ canvas {
         margin-bottom: 4px;
     }
 
+    .printable-pronunciation {
+        font-size: 0.85rem;
+        margin-bottom: 4px;
+    }
+
     .printable-sentence-en {
         font-size: 0.75rem;
     }
+}
+
+/* =============================================
+   Alphabet Book
+   Page size comes from --pw / --ph / --ratio set by book-engine.js.
+   All page contents use cqw (container width %) so they scale with the page.
+   ============================================= */
+.book-root { width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.book-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; justify-content: center; font-size: 0.85rem; color: #00695c; }
+.book-controls label { display: flex; flex-direction: column; gap: 2px; }
+.book-controls select { padding: 6px; border-radius: 8px; border: 1px solid #80cbc4; }
+.book-home { text-decoration: none; font-size: 1.4rem; color: #555; align-self: center; }
+.book-stage { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: center; }
+.book-nav { font-size: 1.6rem; border: none; background: white; border-radius: 50%; width: 48px; height: 48px; box-shadow: 0 3px 10px rgba(0,0,0,.15); cursor: pointer; }
+.book-nav:disabled { opacity: .3; cursor: default; }
+.book-count { color: #00695c; font-weight: bold; }
+
+.book-page {
+    container-type: inline-size;
+    aspect-ratio: var(--ratio);
+    width: min(80vw, 420px);
+    background: #fffdf5;
+    border-radius: 3cqw;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    display: none;
+    flex-direction: column; align-items: center; justify-content: space-evenly;
+    text-align: center; overflow: hidden; padding: 4%;
+}
+.book-page.bk-current { display: flex; }
+.bk-letter { font-size: 42cqw; line-height: 1.1; color: #e53935; font-weight: bold; }
+.bk-sound  { font-size: 8cqw; color: #00897b; font-weight: bold; }
+.bk-emoji  { font-size: 26cqw; line-height: 1.1; }
+.bk-word   { font-size: 14cqw; font-weight: bold; color: #333; }
+.bk-hl     { color: #e53935; }
+.bk-meaning { font-size: 6cqw; color: #777; }
+.bk-title  { font-size: 14cqw; font-weight: bold; color: #e53935; }
+.bk-sub    { font-size: 8cqw; color: #00897b; }
+
+@media print {
+    body { display: block; background: white; padding: 0; min-height: 0; }
+    .book-controls, .book-nav, .book-count { display: none; }
+    .book-root { max-width: none; display: block; }
+    .book-stage, .book-pages { display: block; }
+    .book-page {
+        display: flex; box-shadow: none; border-radius: 0; background: white;
+        border: 0.2mm dashed #999; width: var(--pw); height: var(--ph);
+        break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+    }
+    /* one page per sheet at true size */
+    .book-root[data-mode="actual"] .book-page { break-after: page; border: none; }
+    /* one page per sheet, scaled up to fill A4 (190 x 277 mm printable) */
+    .book-root[data-mode="fit"] .book-page {
+        width: min(190mm, calc(277mm * var(--ratio))); height: auto;
+        aspect-ratio: var(--ratio); margin: 0 auto; break-after: page; border: none;
+    }
+    /* tile at true size, several per sheet */
+    .book-root[data-mode="grid"] .book-pages { display: flex; flex-wrap: wrap; gap: 0; align-content: flex-start; }
 }

@@ -1,26 +1,26 @@
 /* BanglaKids — Group 3: ট, ঠ, ড, ঢ, ণ */
 window.GROUP3 = [
-    { type: "learn", letter: "ট", sound: "To", words: [
+    { type: "learn", letter: "ট", sound: "Taw", words: [
         { word: "টুপি", meaning: "Tupi (Hat)", emoji: "🧢", hi: 0 },
         { word: "টাকা", meaning: "Taka (Money)", emoji: "💵", hi: 0 },
         { word: "টমেটো", meaning: "Tomato", emoji: "🍅", hi: 0 }
     ]},
-    { type: "learn", letter: "ঠ", sound: "Tho", words: [
+    { type: "learn", letter: "ঠ", sound: "Thaw", words: [
         { word: "ঠোঁট", meaning: "Thot (Lip)", emoji: "👄", hi: 0 },
         { word: "ঠিকানা", meaning: "Thikana (Address)", emoji: "📍", hi: 0 },
         { word: "ঠান্ডা", meaning: "Thanda (Cold)", emoji: "🥶", hi: 0 }
     ]},
-    { type: "learn", letter: "ড", sound: "Do", words: [
+    { type: "learn", letter: "ড", sound: "Daw", words: [
         { word: "ডিম", meaning: "Dim (Egg)", emoji: "🥚", hi: 0 },
         { word: "ডাব", meaning: "Dab (Coconut)", emoji: "🥥", hi: 0 },
         { word: "ডাক্তার", meaning: "Daktar (Doctor)", emoji: "👨‍⚕️", hi: 0 }
     ]},
-    { type: "learn", letter: "ঢ", sound: "Dho", words: [
+    { type: "learn", letter: "ঢ", sound: "Dhaw", words: [
         { word: "ঢোল", meaning: "Dhol (Drum)", emoji: "🥁", hi: 0 },
         { word: "ঢেউ", meaning: "Dheu (Wave)", emoji: "🌊", hi: 0 },
         { word: "ঢাকনা", meaning: "Dhakna (Lid)", emoji: "🥘", hi: 0 }
     ]},
-    { type: "learn", letter: "ণ", sound: "No", words: [
+    { type: "learn", letter: "ণ", sound: "Naw", words: [
         { word: "হরিণ", meaning: "Horin (Deer)", emoji: "🦌", hi: 3 },
         { word: "বীণা", meaning: "Bina (Lute)", emoji: "🪕", hi: 2 },
         { word: "লবণ", meaning: "Lobon (Salt)", emoji: "🧂", hi: 2 }

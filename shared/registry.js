@@ -184,6 +184,18 @@ const REGISTRY = [
         layout: 'full',
         subtitle: 'Printable Cards'
     },
+    {
+        id: 'alphabet-book',
+        title: 'বর্ণমালা বই',
+        titleEn: 'Alphabet Book',
+        engine: 'book',
+        dataVar: 'BOOK_LETTERS',
+        letter: '📖',
+        badge: '41 Letters · Print',
+        colorClass: 'printables',
+        layout: 'full',
+        subtitle: 'Alphabet Book'
+    },
 ];
 
 /* Shared confetti utility used by both game engines */

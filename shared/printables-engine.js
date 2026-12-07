@@ -1,15 +1,23 @@
 /* Printables Engine — renders illustrated sentences in card grid */
 
 function mountPrintables(container, data) {
-    const cardsHtml = data.map((item, idx) => `
+    const images = window.PRINTABLES_IMAGES || {};
+
+    const cardsHtml = data.map((item, idx) => {
+        const svg = images[item.id];
+        const imageHtml = svg
+            ? `<div class="printable-image" data-image-id="${item.id}">${svg}</div>`
+            : `<div class="printable-image-placeholder" data-image-id="${item.id}">🖼️ [${item.imageAlt}]</div>`;
+
+        return `
         <div class="printable-card">
-            <div class="printable-image-placeholder" data-image-id="${item.id}">
-                🖼️ [${item.imageAlt}]
-            </div>
+            ${imageHtml}
             <div class="printable-sentence">${item.sentence}</div>
+            <div class="printable-pronunciation">${item.pronunciation}</div>
             <div class="printable-sentence-en">${item.sentenceEn}</div>
         </div>
-    `).join('');
+    `;
+    }).join('');
 
     container.innerHTML = `
         <div class="printables-container">
