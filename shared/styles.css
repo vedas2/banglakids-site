@@ -731,3 +731,23 @@ canvas {
     /* tile at true size, several per sheet */
     .book-root[data-mode="grid"] .book-pages { display: flex; flex-wrap: wrap; gap: 0; align-content: flex-start; }
 }
+
+/* --- Floating Home Button (all game screens) --- */
+.home-fab {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+    text-decoration: none;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    z-index: 1000;
+}
+.home-fab:active { transform: scale(0.92); }
+@media print { .home-fab { display: none; } }

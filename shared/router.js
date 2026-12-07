@@ -13,6 +13,9 @@ function navigate(hash) {
 
     const app = document.getElementById('app');
 
+    const oldHome = document.getElementById('homeFab');
+    if (oldHome) oldHome.remove();
+
     if (hash.startsWith('#game/')) {
         const gameId = hash.slice(6);
         const game = REGISTRY.find(g => g.id === gameId);
@@ -35,11 +38,23 @@ function navigate(hash) {
             } else {
                 currentUnmount = mountWordGame(app, data, game.subtitle);
             }
+            addHomeButton();
             return;
         }
     }
 
     currentUnmount = renderHome(app);
+}
+
+/* Floating home button shown on every game screen */
+function addHomeButton() {
+    const a = document.createElement('a');
+    a.id = 'homeFab';
+    a.href = '#home';
+    a.className = 'home-fab';
+    a.setAttribute('aria-label', 'Home');
+    a.textContent = '🏠';
+    document.body.appendChild(a);
 }
 
 function renderHome(container) {
