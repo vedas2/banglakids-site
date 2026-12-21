@@ -173,6 +173,18 @@ const REGISTRY = [
         subtitle: 'Body Parts'
     },
     {
+        id: 'days-of-week',
+        title: 'সপ্তাহের দিন',
+        titleEn: 'Days of the Week',
+        engine: 'match',
+        dataVar: 'DAYS_OF_WEEK',
+        letter: '📅',
+        badge: '7 Days · Learn + Match',
+        colorClass: 'match',
+        layout: 'full',
+        subtitle: 'Days of the Week'
+    },
+    {
         id: 'printables',
         title: 'মুদ্রণযোগ্য',
         titleEn: 'Printables',

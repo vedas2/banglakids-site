@@ -2,11 +2,16 @@
    BanglaKids — Match Game Engine
    mountMatchGame(container, words, subtitle) → unmount()
    Tap a Bangla word, then tap its English match to draw a connecting line.
+
+   `data` is either an array of words (two rounds of 5), or
+   { words, learn: true } which shows tap-to-hear learn cards first and
+   then a single match round containing every word.
    ============================================= */
 
-function mountMatchGame(container, words, subtitle) {
-    // Two rounds of 5 words each
-    const rounds = [words.slice(0, 5), words.slice(5, 10)];
+function mountMatchGame(container, data, subtitle) {
+    const learnFirst = !Array.isArray(data) && !!data.learn;
+    const words = Array.isArray(data) ? data : data.words;
+    const rounds = learnFirst ? [words] : [words.slice(0, 5), words.slice(5, 10)];
     let roundIdx    = 0;
     let selLeft     = null;   // currently selected left index (or null)
     let matchCount  = 0;      // correct matches in current round
@@ -61,32 +66,43 @@ function mountMatchGame(container, words, subtitle) {
             }
             .match-item:active { transform: scale(0.95); }
             .match-item-left {
-                background: #f1f8e9;
-                border: 2.5px solid #43a047;
+                background: #fff;
+                border: 2.5px solid #bdbdbd;
             }
             .match-item-right {
-                background: #e0f7fa;
-                border: 2.5px solid #4ecdc4;
+                background: #fff;
+                border: 2.5px solid #bdbdbd;
                 font-size: 1rem;
                 font-weight: bold;
-                color: #00796b;
+                color: #555;
             }
             .match-item.selected {
-                background: #fff3e0;
-                border-color: #ff9800;
-                box-shadow: 0 0 0 3px rgba(255,152,0,0.25);
+                background: #f5f5f5;
+                border-color: #757575;
+                box-shadow: 0 0 0 3px rgba(117,117,117,0.25);
                 transform: scale(1.04);
             }
             .match-item.matched-ok {
                 background: #e8f5e9;
                 border-color: #4CAF50;
-                opacity: 0.7;
                 pointer-events: none;
             }
             .match-item.wrong-flash {
                 background: #ffebee;
                 border-color: #F44336;
             }
+            .learn-hint { font-size:0.8rem; color:#7b1fa2; font-weight:bold; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px; }
+            .learn-list { display:flex; flex-direction:column; gap:8px; width:100%; }
+            .learn-row {
+                display:flex; align-items:center; gap:12px; padding:8px 14px;
+                background:#f3e5f5; border-bottom:4px solid #7b1fa2; border-radius:15px;
+                cursor:pointer; user-select:none;
+            }
+            .learn-row:active { transform:scale(0.97); }
+            .learn-row .le { font-size:2rem; }
+            .learn-row .lb { font-size:1.5rem; font-weight:bold; color:#4a148c; flex:1; }
+            .learn-row .lt { font-size:0.85rem; color:#888; font-weight:normal; }
+            .learn-row .lenglish { font-size:1rem; color:#777; }
             .match-emoji-lg  { font-size: 1.8rem; line-height: 1; }
             .match-bangla    { font-size: 1.1rem; font-weight: bold; color: #2e7d32; }
             .match-translit  { font-size: 0.7rem; color: #888; }
@@ -118,8 +134,35 @@ function mountMatchGame(container, words, subtitle) {
 
     function updateProgress() {
         const total = rounds.length + 1; // rounds + reward
-        const pct = (roundIdx / total) * 100;
+        const pct = ((roundIdx + (learnFirst ? 1 : 0)) / (total + (learnFirst ? 1 : 0))) * 100;
         container.querySelector('#progressFill').style.width = pct + '%';
+    }
+
+    function showLearn() {
+        container.querySelector('#levelIndicator').textContent = (subtitle || 'Learn') + ' — Learn';
+        container.querySelector('#progressFill').style.width = '0%';
+        nextBtn.style.display = 'block';
+        nextBtn.innerText = 'Start Quiz ➜';
+        nextBtn.onclick = () => startRound(0);
+        const content = container.querySelector('#gameContent');
+        content.style.overflowY = 'auto';
+        content.innerHTML = `
+            <div class="learn-hint">Tap a card to hear it!</div>
+            <div class="learn-list">
+                ${words.map((w, i) => `
+                    <div class="learn-row" data-idx="${i}">
+                        <span class="le">${w.emoji}</span>
+                        <span class="lb">${w.bangla} <span class="lt">(${w.translit})</span></span>
+                        <span class="lenglish">${w.english}</span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        content.querySelectorAll('.learn-row').forEach(row =>
+            row.addEventListener('click', () => {
+                const w = words[+row.dataset.idx];
+                Voice.bangla(w.bangla, w.translit);
+            }));
     }
 
     function startRound(idx) {
@@ -132,12 +175,14 @@ function mountMatchGame(container, words, subtitle) {
         const round = rounds[idx];
         shuffled = shuffle(round.map((w, i) => ({ ...w, origIdx: i })));
 
-        container.querySelector('#levelIndicator').textContent =
-            `Match the Words — Round ${idx + 1} of ${rounds.length}`;
+        container.querySelector('#levelIndicator').textContent = learnFirst
+            ? `${subtitle || 'Match'} — Match Quiz`
+            : `Match the Words — Round ${idx + 1} of ${rounds.length}`;
         updateProgress();
         nextBtn.style.display = 'none';
 
         const content = container.querySelector('#gameContent');
+        content.style.overflowY = 'auto';
         content.innerHTML = `
             <div class="match-area" id="matchArea">
                 <svg class="match-svg" id="matchSvg"></svg>
@@ -178,7 +223,9 @@ function mountMatchGame(container, words, subtitle) {
         const idx = +el.dataset.li;
         if (matchedLeft.has(idx)) return;
 
+        clearWrong();
         container.querySelectorAll('.match-item-left').forEach(e => e.classList.remove('selected'));
+        if (selLeft === idx) { selLeft = null; return; }   // tap again to deselect
         selLeft = idx;
         el.classList.add('selected');
         Voice.bangla(rounds[roundIdx][idx].bangla, rounds[roundIdx][idx].translit);
@@ -191,6 +238,7 @@ function mountMatchGame(container, words, subtitle) {
         const origIdx = +el.dataset.orig;
         if (matchedRight.has(ri)) return;
 
+        clearWrong();
         if (origIdx === selLeft) {
             // Correct match
             const leftEl = container.querySelector(`.match-item-left[data-li="${selLeft}"]`);
@@ -212,11 +260,13 @@ function mountMatchGame(container, words, subtitle) {
             const leftEl = container.querySelector(`.match-item-left[data-li="${selLeft}"]`);
             leftEl.classList.add('wrong-flash');
             Voice.english('Oops');
-            setTimeout(() => {
-                el.classList.remove('wrong-flash');
-                leftEl.classList.remove('wrong-flash');
-            }, 500);
+            // Red stays until the child picks again (another right item, or
+            // deselects/changes the left item); clearWrong() resets it to gray.
         }
+    }
+
+    function clearWrong() {
+        container.querySelectorAll('.wrong-flash').forEach(e => e.classList.remove('wrong-flash'));
     }
 
     function drawLine(leftEl, rightEl) {
@@ -278,7 +328,7 @@ function mountMatchGame(container, words, subtitle) {
         Voice.confetti();
     }
 
-    startRound(0);
+    if (learnFirst) showLearn(); else startRound(0);
 
     return function unmount() { container.innerHTML = ''; };
 }

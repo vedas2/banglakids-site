@@ -1,7 +1,7 @@
 // Service worker: precaches the app shell so BanglaKids works fully offline.
 // Bump CACHE_VERSION whenever any precached file changes so installed copies update.
 // (scripts/check.py verifies this list matches the files on disk.)
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = "banglakids-" + CACHE_VERSION;
 
 const PRECACHE = [
@@ -14,6 +14,7 @@ const PRECACHE = [
   "data/daily-words-3.js",
   "data/daily-words-4.js",
   "data/daily-words.js",
+  "data/days-of-week.js",
   "data/group1.js",
   "data/group2.js",
   "data/group3.js",
