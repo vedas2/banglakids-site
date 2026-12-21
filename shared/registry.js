@@ -115,24 +115,12 @@ const REGISTRY = [
     {
         id: 'story-monkey-emoji',
         title: 'কৌতূহলী বানর',
-        titleEn: 'Curious Monkey (Emoji)',
+        titleEn: 'Curious Monkey',
         engine: 'story',
         dataVar: 'STORY_MONKEY_EMOJI',
         letter: '🐒',
         badge: '9 Pages',
         colorClass: 'story',
-        layout: 'half',
-        subtitle: 'Story: The Curious Monkey'
-    },
-    {
-        id: 'story-monkey-photo',
-        title: 'কৌতূহলী বানর',
-        titleEn: 'Curious Monkey (Photo)',
-        engine: 'story',
-        dataVar: 'STORY_MONKEY_PHOTO',
-        letter: '📖',
-        badge: '9 Pages',
-        colorClass: 'story2',
         layout: 'half',
         subtitle: 'Story: The Curious Monkey'
     },

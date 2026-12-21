@@ -74,7 +74,12 @@ function mountStoryGame(container, data, subtitle) {
     }
 
     function playPage(page) {
-        Voice.playBanglaText(page.bangla, page.translit);
+        if (data.audioId) {
+            const n = pages.indexOf(page) + 1;
+            Voice.playStoryPage(`audio/stories/${data.audioId}-${n}.mp3`, page.bangla, page.translit);
+        } else {
+            Voice.playBanglaText(page.bangla, page.translit);
+        }
     }
 
     function renderPage() {
@@ -93,7 +98,7 @@ function mountStoryGame(container, data, subtitle) {
         `;
         content.querySelector('.story-visual').addEventListener('click', () => playPage(page));
         content.querySelector('.story-text-box').addEventListener('click', () => playPage(page));
-        playPage(page);
+        if (VoiceToggle.isOn()) playPage(page);
 
         prevBtn.style.display = currentPage > 0 ? 'inline-block' : 'none';
         nextBtn.innerText = currentPage === pages.length - 1 ? 'The End ⭐' : 'Next ➜';
@@ -132,9 +137,14 @@ function mountStoryGame(container, data, subtitle) {
         }
     });
 
+    VoiceToggle.mount(container.querySelector('#storyNav'), on => {
+        if (on) playPage(pages[currentPage]);
+    });
+
     renderPage();
 
     return function unmount() {
+        Voice.stop();
         container.innerHTML = '';
     };
 }

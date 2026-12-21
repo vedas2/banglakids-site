@@ -102,6 +102,19 @@ body {
     box-shadow: 0 3px 0 #e55a5a;
 }
 
+/* Narration on/off button (shared/voice-toggle.js) */
+.voice-toggle {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    font-size: 1.5rem;
+    background: white;
+    border: 3px solid #e0e0e0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.voice-toggle[aria-pressed="false"] { opacity: 0.6; }
+
 /* --- Screens --- */
 .screen {
     display: none;

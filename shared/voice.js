@@ -208,6 +208,21 @@ const Voice = (() => {
             }
         },
 
+        /**
+         * Play a pre-generated story page clip; falls back to Web Speech if it's missing.
+         */
+        playStoryPage(url, banglaText, translit) {
+            fetch(url, { method: 'HEAD' })
+                .then(r => r.ok ? playAudio(url) : this.playBanglaText(banglaText, translit))
+                .catch(() => this.playBanglaText(banglaText, translit));
+        },
+
+        /** Stop any narration that is currently playing. */
+        stop() {
+            if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        },
+
         correct,
         confetti
     };
