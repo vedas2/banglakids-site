@@ -125,6 +125,18 @@ const REGISTRY = [
         subtitle: 'Story: The Curious Monkey'
     },
     {
+        id: 'story-kolkata',
+        title: 'কলকাতা',
+        titleEn: 'My City Kolkata',
+        engine: 'story',
+        dataVar: 'STORY_KOLKATA',
+        letter: '🌉',
+        badge: '10 Pages + Quiz',
+        colorClass: 'story2',
+        layout: 'half',
+        subtitle: 'My City Kolkata'
+    },
+    {
         id: 'daily-words-2',
         title: 'শব্দ মেলাও',
         titleEn: 'Match the Words',

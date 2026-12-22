@@ -2,14 +2,17 @@
    BanglaKids — Story Engine
    mountStoryGame(container, data, subtitle) → unmount()
 
-   Each page provides either an `emoji` (+ optional `bg` gradient)
+   Each page provides a `photo` (image path), an `emoji` (+ optional `bg` gradient)
    or a `color` (gradient standing in for a future real photo) —
    the engine renders whichever the page supplies.
+   Optional data.quiz (picture questions after the last page) and
+   data.credits (photo attributions, shown from the reward screen).
    ============================================= */
 
 function mountStoryGame(container, data, subtitle) {
     const pages = data.pages;
     let currentPage = 0;
+    let quizTimer = null;
 
     container.innerHTML = `
         <div class="game-container" id="gameBox">
@@ -35,6 +38,14 @@ function mountStoryGame(container, data, subtitle) {
                 font-size: 5.5rem;
                 cursor: pointer;
             }
+            .story-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+            .story-quiz { display: flex; flex-direction: column; height: 100%; padding: 0 14px 14px; text-align: center; }
+            .story-options { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; margin-top: 12px; }
+            .story-option { min-height: 0; padding: 0; border: 4px solid #eee; border-radius: 14px; overflow: hidden; background: #eee; cursor: pointer; }
+            .story-option img { display: block; width: 100%; height: 100%; object-fit: cover; }
+            .story-option.right { border-color: #43a047; }
+            .story-option.wrong { border-color: #e53935; opacity: 0.5; }
+            .story-credits { overflow-y: auto; height: 100%; padding: 12px 18px; font-size: 0.8rem; text-align: left; }
             .story-photo-note {
                 position: absolute;
                 bottom: 10px;
@@ -61,6 +72,12 @@ function mountStoryGame(container, data, subtitle) {
     const prevBtn = container.querySelector('#prevBtn');
 
     function renderVisual(page) {
+        if (page.photo) {
+            return `
+                <div class="story-visual" style="background:#263238;">
+                    <img src="${page.photo}" alt="${page.english}">
+                </div>`;
+        }
         if (page.color) {
             return `
                 <div class="story-visual" style="background:${page.color};">
@@ -101,7 +118,50 @@ function mountStoryGame(container, data, subtitle) {
         if (VoiceToggle.isOn()) playPage(page);
 
         prevBtn.style.display = currentPage > 0 ? 'inline-block' : 'none';
-        nextBtn.innerText = currentPage === pages.length - 1 ? 'The End ⭐' : 'Next ➜';
+        nextBtn.innerText = currentPage < pages.length - 1 ? 'Next ➜' : (data.quiz ? 'Quiz ➜' : 'The End ⭐');
+    }
+
+    function renderQuiz(i) {
+        const item = data.quiz[i];
+        const ask = () => Voice.playStoryPage(`audio/stories/${data.audioId}-q${i + 1}.mp3`, item.question, item.translit);
+        container.querySelector('#storyNav').style.display = 'none';
+        content.innerHTML = `
+            <div class="story-quiz">
+                <div class="story-text-box">
+                    <div class="story-bangla">${item.question}</div>
+                    <div class="story-translit">(${item.translit})</div>
+                    <div class="story-english">${item.english}</div>
+                </div>
+                <div class="story-options">
+                    ${item.options.map((src, n) => `<button class="story-option" data-src="${src}" aria-label="Picture ${n + 1}"><img src="${src}" alt=""></button>`).join('')}
+                </div>
+            </div>
+        `;
+        content.querySelector('.story-text-box').addEventListener('click', ask);
+        let solved = false;
+        content.querySelectorAll('.story-option').forEach(btn => btn.addEventListener('click', () => {
+            if (solved) return;
+            if (btn.dataset.src !== item.answer) {
+                btn.classList.add('wrong');
+                return;
+            }
+            solved = true;
+            btn.classList.add('right');
+            Voice.correct();
+            quizTimer = setTimeout(() => (i + 1 < data.quiz.length ? renderQuiz(i + 1) : showReward()), 1200);
+        }));
+        if (VoiceToggle.isOn()) ask();
+    }
+
+    function showCredits() {
+        content.innerHTML = `
+            <div class="story-credits">
+                <h3>Photo credits (Wikimedia Commons)</h3>
+                ${data.credits.map(c => `<p>${c.page}. ${c.artist}, <a href="${c.licenseUrl || c.source}" target="_blank" rel="noopener">${c.license}</a>, <a href="${c.source}" target="_blank" rel="noopener">source</a> (${c.changes})</p>`).join('')}
+                <button class="btn-main" id="homeBtn">Back to Home ➜</button>
+            </div>
+        `;
+        content.querySelector('#homeBtn').addEventListener('click', () => { location.hash = '#home'; });
     }
 
     function showReward() {
@@ -116,8 +176,11 @@ function mountStoryGame(container, data, subtitle) {
             <div class="reward-text">শাবাশ!</div>
             <div class="sub-text">${data.title ? `You finished "${data.title}"!` : 'You finished the story!'}</div>
             <button class="btn-main" id="homeBtn">Back to Home ➜</button>
+            ${data.credits ? '<button class="btn-secondary" id="creditsBtn">📷 Photo credits</button>' : ''}
         `;
         content.querySelector('#homeBtn').addEventListener('click', () => { location.hash = '#home'; });
+        const creditsBtn = content.querySelector('#creditsBtn');
+        if (creditsBtn) creditsBtn.addEventListener('click', showCredits);
         createConfetti(gameBox);
         Voice.confetti();
     }
@@ -126,6 +189,9 @@ function mountStoryGame(container, data, subtitle) {
         if (currentPage < pages.length - 1) {
             currentPage++;
             renderPage();
+        } else if (data.quiz) {
+            container.querySelector('#progressFill').style.width = '100%';
+            renderQuiz(0);
         } else {
             showReward();
         }
@@ -144,6 +210,7 @@ function mountStoryGame(container, data, subtitle) {
     renderPage();
 
     return function unmount() {
+        clearTimeout(quizTimer);
         Voice.stop();
         container.innerHTML = '';
     };
