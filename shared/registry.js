@@ -173,6 +173,18 @@ const REGISTRY = [
         subtitle: 'Days of the Week'
     },
     {
+        id: 'numbers',
+        title: 'সংখ্যা ১-১০',
+        titleEn: 'Counting 1-10',
+        engine: 'word-quiz',
+        dataVar: 'NUMBERS',
+        letter: '🔢',
+        badge: '10 Numbers · Learn + Quiz',
+        colorClass: 'numbers',
+        layout: 'full',
+        subtitle: 'Counting 1-10'
+    },
+    {
         id: 'printables',
         title: 'মুদ্রণযোগ্য',
         titleEn: 'Printables',

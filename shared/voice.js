@@ -209,6 +209,24 @@ const Voice = (() => {
         },
 
         /**
+         * Play a Bangla word: the recorded clip audio/words/{text}.mp3 if there is one,
+         * otherwise browser speech (`spoken` overrides the spelling given to the browser).
+         */
+        bangla(text, translit, spoken) {
+            this.stop();
+            currentAudio = new Audio(`audio/words/${encodeURIComponent(text)}.mp3`);
+            currentAudio.play().catch(err => {
+                // NotSupportedError = no clip. Interrupted or blocked playback stays silent.
+                if (err.name === 'NotSupportedError') this.playBanglaText(spoken || text, translit);
+            });
+        },
+
+        /** Speak an English word or phrase. */
+        english(text) {
+            speak(text, 'en-US');
+        },
+
+        /**
          * Play a pre-generated story page clip; falls back to Web Speech if it's missing.
          */
         playStoryPage(url, banglaText, translit) {

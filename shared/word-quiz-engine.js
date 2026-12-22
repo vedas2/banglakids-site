@@ -3,7 +3,11 @@
    No picture hints; hint revealed after 3 wrong tries
    ============================================= */
 
-function mountWordQuizGame(container, words, subtitle) {
+function mountWordQuizGame(container, data, subtitle) {
+    // `data` is either an array of questions, or { words, learn, doneMessage }.
+    // learn: true shows a card listing every word first, and shuffles the quiz.
+    const config = Array.isArray(data) ? { words: data } : data;
+    let words = config.words;
     let currentIdx = 0;
     let failCount  = 0;
     let hintShown  = false;
@@ -30,6 +34,36 @@ function mountWordQuizGame(container, words, subtitle) {
             [a[i], a[j]] = [a[j], a[i]];
         }
         return a;
+    }
+
+    function showLearn() {
+        levelInd.textContent = subtitle + ' — Learn';
+        gameContent.innerHTML = `
+            <div class="wq-learn-hint">Tap a row to hear it!</div>
+            <div class="wq-card">
+                <div class="wq-row wq-row-head">
+                    <span>English</span><span>বাংলা</span><span>Say it</span>
+                </div>
+                ${words.map((w, i) => `
+                    <button class="wq-row" data-idx="${i}">
+                        <span>${w.english}</span>
+                        <span class="wq-row-bangla">${w.bangla}</span>
+                        <span>${w.translit}</span>
+                    </button>
+                `).join('')}
+            </div>
+            <button class="btn-main" id="startBtn">Start Quiz ➜</button>
+        `;
+        gameContent.querySelectorAll('button.wq-row').forEach(row =>
+            row.addEventListener('click', () => {
+                const w = config.words[+row.dataset.idx];
+                Voice.bangla(w.bangla, w.translit, w.say);
+            }));
+        document.getElementById('startBtn').addEventListener('click', () => {
+            words = shuffle(config.words);
+            gameContent.scrollTop = 0;
+            renderQuestion();
+        });
     }
 
     function updateProgress() {
@@ -62,7 +96,7 @@ function mountWordQuizGame(container, words, subtitle) {
         });
         document.getElementById('hintBtn').addEventListener('click', onHintClick);
 
-        Voice.bangla(word.bangla, word.translit);
+        Voice.bangla(word.bangla, word.translit, word.say);
     }
 
     function onOptionClick(btn, word) {
@@ -109,7 +143,7 @@ function mountWordQuizGame(container, words, subtitle) {
             <div style="text-align:center; padding: 20px 0;">
                 <div style="font-size:4rem; margin-bottom:12px;">⭐⭐⭐</div>
                 <div style="font-size:2.2rem; font-weight:bold; color:#1b5e20; margin-bottom:8px;">শাবাশ!</div>
-                <div style="font-size:1.1rem; color:#555; margin-bottom:32px;">You know all the animals!</div>
+                <div style="font-size:1.1rem; color:#555; margin-bottom:32px;">${config.doneMessage || 'You know all the words!'}</div>
                 <button class="btn-main" id="homeBtn">Back to Home</button>
             </div>
         `;
@@ -120,7 +154,7 @@ function mountWordQuizGame(container, words, subtitle) {
         Voice.confetti();
     }
 
-    renderQuestion();
+    if (config.learn) showLearn(); else renderQuestion();
 
     return function unmount() {
         container.innerHTML = '';

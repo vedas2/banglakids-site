@@ -764,3 +764,17 @@ canvas {
 }
 .home-fab:active { transform: scale(0.92); }
 @media print { .home-fab { display: none; } }
+
+/* Numbers card + word quiz learn screen */
+.game-card.numbers    { border-bottom-color: #00897b; }
+.numbers .card-letter { background: #e0f2f1; }
+.numbers .card-badge  { background: #e0f2f1; color: #00695c; }
+.wq-learn-hint { font-size: 0.8rem; font-weight: bold; text-transform: uppercase; color: #00796b; margin-bottom: 8px; }
+.wq-card { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-bottom: 14px; }
+.wq-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; flex-shrink: 0;
+    width: 100%; padding: 8px; border: 2px solid #4ecdc4; border-radius: 12px;
+    background: #e0f7fa; color: #00695c; font-family: inherit; font-size: 1.05rem; font-weight: bold; cursor: pointer;
+}
+.wq-row-bangla { font-size: 1.6rem; color: #1b5e20; }
+.wq-row-head { border: none; background: none; font-size: 0.8rem; color: #888; cursor: default; padding-bottom: 0; }

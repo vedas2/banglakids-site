@@ -1,7 +1,7 @@
 // Service worker: precaches the app shell so BanglaKids works fully offline.
 // Bump CACHE_VERSION whenever any precached file changes so installed copies update.
 // (scripts/check.py verifies this list matches the files on disk.)
-const CACHE_VERSION = "v7";
+const CACHE_VERSION = "v11";
 const CACHE_NAME = "banglakids-" + CACHE_VERSION;
 
 const PRECACHE = [
@@ -21,6 +21,7 @@ const PRECACHE = [
   "data/group4.js",
   "data/group5.js",
   "data/group6.js",
+  "data/numbers.js",
   "data/printables-images.js",
   "data/printables.js",
   "data/story-monkey-emoji.js",
@@ -38,6 +39,23 @@ const PRECACHE = [
   "shared/word-game-engine.js",
   "shared/word-quiz-engine.js",
   "shared/styles.css",
+  "audio/words/আট.mp3",
+  "audio/words/এক.mp3",
+  "audio/words/চার.mp3",
+  "audio/words/ছয়.mp3",
+  "audio/words/তিন.mp3",
+  "audio/words/দশ.mp3",
+  "audio/words/দুই.mp3",
+  "audio/words/নয়.mp3",
+  "audio/words/পাঁচ.mp3",
+  "audio/words/বুধবার.mp3",
+  "audio/words/বৃহস্পতিবার.mp3",
+  "audio/words/মঙ্গলবার.mp3",
+  "audio/words/রবিবার.mp3",
+  "audio/words/শনিবার.mp3",
+  "audio/words/শুক্রবার.mp3",
+  "audio/words/সাত.mp3",
+  "audio/words/সোমবার.mp3",
   "images/a.png",
   "images/aa.png",
   "images/ae.png",
@@ -61,7 +79,7 @@ const PRECACHE = [
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(PRECACHE))
+            .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: "reload" }))))
             .then(() => self.skipWaiting())
     );
 });
