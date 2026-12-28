@@ -1,66 +1,39 @@
 /* =============================================
    BanglaKids — Voice Module
-   Tier 1: Pre-generated MP3s via Sarvam AI (filled in Round 2)
-   Tier 2: Web Speech API fallback if MP3 unavailable
+   All speech is pre-recorded Sarvam AI audio; the browser's built-in
+   speech synthesis is never used. A missing clip stays silent, and
+   scripts/check.py fails when one is missing.
+   Record new clips: python3 api/generate_word_audio.py (words, letters)
+                     python3 api/generate_story_audio.py (stories)
 
    Methods:
-   - Voice.playLetter(letter)    — play audio/letters/{letter}.mp3
-   - Voice.playWord(word)         — play audio/words/{word}.mp3
-   - Voice.playIntro(groupId)     — play intro/cheer sequence (EN then BN)
-   - Voice.playCheer()            — play random cheer sound
-   - Voice.correct()              — sound effect (already synthesized)
-   - Voice.confetti()             — sound effect (already synthesized)
+   - Voice.letter(char)      — audio/letters/{char}.mp3
+   - Voice.bangla(text)      — audio/words/{text}.mp3
+   - Voice.tryAgain()        — spoken after a wrong answer
+   - Voice.playClip(url)     — any clip (story pages)
+   - Voice.stop()
+   - Voice.correct()         — synthesized sound effect
+   - Voice.confetti()        — synthesized sound effect
    ============================================= */
 
 const Voice = (() => {
-    let voices = [];
-    let loaded = false;
     let currentAudio = null;
 
-    function loadVoices() {
-        voices = window.speechSynthesis.getVoices();
-        loaded = true;
+    /** Stop any narration that is currently playing. */
+    function stop() {
+        if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
     }
 
-    if ('speechSynthesis' in window) {
-        window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
-        loadVoices();
-    }
-
-    function findVoice(langPrefix) {
-        if (!loaded) loadVoices();
-        return voices.find(v => v.lang.startsWith(langPrefix)) || null;
-    }
-
-    function speak(text, lang) {
-        if (!('speechSynthesis' in window) || !text) return;
-        if (!loaded) loadVoices();
-
-        window.speechSynthesis.cancel();
-
-        setTimeout(() => {
-            const msg = new SpeechSynthesisUtterance(text);
-            msg.rate = 0.8;
-            msg.lang = lang;
-            const v = findVoice(lang.split('-')[0]);
-            if (v) msg.voice = v;
-            window.speechSynthesis.speak(msg);
-        }, 50);
-    }
-
-    function playAudio(url, onEnded) {
-        // Stop any currently playing audio
-        if (currentAudio) {
-            currentAudio.pause();
-            currentAudio.currentTime = 0;
-        }
-
+    function playClip(url) {
+        stop();
         currentAudio = new Audio(url);
-        if (onEnded) currentAudio.addEventListener('ended', onEnded, { once: true });
         currentAudio.play().catch(err => {
-            console.warn(`Audio playback failed for ${url}:`, err);
+            // AbortError = another clip took over before this one started.
+            if (err.name !== 'AbortError') console.warn(`Audio playback failed for ${url}:`, err);
         });
     }
+
+    const bangla = text => playClip(`audio/words/${encodeURIComponent(text)}.mp3`);
 
     function correct() {
         try {
@@ -103,144 +76,11 @@ const Voice = (() => {
     }
 
     return {
-        /**
-         * Play audio for a single letter.
-         * Tries: audio/letters/{letter}.mp3 → falls back to Web Speech (Bangla text)
-         */
-        playLetter(letter) {
-            const mp3 = `audio/letters/${encodeURIComponent(letter)}.mp3`;
-            fetch(mp3, { method: 'HEAD' })
-                .then(r => {
-                    if (r.ok) playAudio(mp3);
-                    else speak(letter, 'bn'); // Fallback to Bangla TTS
-                })
-                .catch(() => speak(letter, 'bn'));
-        },
-
-        /**
-         * Play audio for a word.
-         * Tries: audio/words/{word}.mp3 → falls back to Web Speech (Bangla text)
-         */
-        playWord(word) {
-            const mp3 = `audio/words/${encodeURIComponent(word)}.mp3`;
-            fetch(mp3, { method: 'HEAD' })
-                .then(r => {
-                    if (r.ok) playAudio(mp3);
-                    else speak(word, 'bn');
-                })
-                .catch(() => speak(word, 'bn'));
-        },
-
-        /**
-         * Play group intro sequence.
-         * Format: audio/intros/{groupId}-en.mp3, then {groupId}-bn.mp3
-         * Falls back to Web Speech if files missing.
-         *
-         * groupIntros should be defined in game data; structured as:
-         * { en: "Let's learn...", bn: "আসো..." }
-         */
-        playIntro(groupId, groupIntros) {
-            if (!groupIntros) return;
-
-            const enMp3 = `audio/intros/${groupId}-en.mp3`;
-            const bnMp3 = `audio/intros/${groupId}-bn.mp3`;
-
-            // Try EN MP3 first
-            fetch(enMp3, { method: 'HEAD' })
-                .then(r => {
-                    if (r.ok) {
-                        playAudio(enMp3, () => {
-                            // When EN finishes, play BN
-                            fetch(bnMp3, { method: 'HEAD' })
-                                .then(r2 => {
-                                    if (r2.ok) playAudio(bnMp3);
-                                    else if (groupIntros.bn) speak(groupIntros.bn, 'bn');
-                                })
-                                .catch(() => {
-                                    if (groupIntros.bn) speak(groupIntros.bn, 'bn');
-                                });
-                        });
-                    } else {
-                        // EN MP3 missing, fall back to Web Speech
-                        if (groupIntros.en) speak(groupIntros.en, 'en-US');
-                    }
-                })
-                .catch(() => {
-                    if (groupIntros.en) speak(groupIntros.en, 'en-US');
-                });
-        },
-
-        /**
-         * Play a random cheer sound.
-         * Tries: audio/cheers/cheer{1-5}.mp3
-         * Falls back to Web Speech with stored cheer text.
-         */
-        playCheer(cheerTexts = []) {
-            const cheer = Math.floor(Math.random() * 5) + 1;
-            const mp3 = `audio/cheers/cheer${cheer}.mp3`;
-
-            fetch(mp3, { method: 'HEAD' })
-                .then(r => {
-                    if (r.ok) playAudio(mp3);
-                    else if (cheerTexts.length > 0) {
-                        const text = cheerTexts[Math.floor(Math.random() * cheerTexts.length)];
-                        speak(text, 'en-US');
-                    }
-                })
-                .catch(() => {
-                    if (cheerTexts.length > 0) {
-                        const text = cheerTexts[Math.floor(Math.random() * cheerTexts.length)];
-                        speak(text, 'en-US');
-                    }
-                });
-        },
-
-        /**
-         * Play arbitrary Bangla text (for stories, dynamic content).
-         * Falls back to translit if no Bangla voice available.
-         */
-        playBanglaText(banglaText, translit) {
-            const bnVoice = findVoice('bn');
-            if (bnVoice) {
-                speak(banglaText, bnVoice.lang);
-            } else if (translit) {
-                speak(translit, 'en-US');
-            }
-        },
-
-        /**
-         * Play a Bangla word: the recorded clip audio/words/{text}.mp3 if there is one,
-         * otherwise browser speech (`spoken` overrides the spelling given to the browser).
-         */
-        bangla(text, translit, spoken) {
-            this.stop();
-            currentAudio = new Audio(`audio/words/${encodeURIComponent(text)}.mp3`);
-            currentAudio.play().catch(err => {
-                // NotSupportedError = no clip. Interrupted or blocked playback stays silent.
-                if (err.name === 'NotSupportedError') this.playBanglaText(spoken || text, translit);
-            });
-        },
-
-        /** Speak an English word or phrase. */
-        english(text) {
-            speak(text, 'en-US');
-        },
-
-        /**
-         * Play a pre-generated story page clip; falls back to Web Speech if it's missing.
-         */
-        playStoryPage(url, banglaText, translit) {
-            fetch(url, { method: 'HEAD' })
-                .then(r => r.ok ? playAudio(url) : this.playBanglaText(banglaText, translit))
-                .catch(() => this.playBanglaText(banglaText, translit));
-        },
-
-        /** Stop any narration that is currently playing. */
-        stop() {
-            if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        },
-
+        letter: char => playClip(`audio/letters/${encodeURIComponent(char)}.mp3`),
+        bangla,
+        tryAgain: () => bangla('আবার চেষ্টা করো'),
+        playClip,
+        stop,
         correct,
         confetti
     };

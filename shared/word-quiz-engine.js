@@ -57,7 +57,7 @@ function mountWordQuizGame(container, data, subtitle) {
         gameContent.querySelectorAll('button.wq-row').forEach(row =>
             row.addEventListener('click', () => {
                 const w = config.words[+row.dataset.idx];
-                Voice.bangla(w.bangla, w.translit, w.say);
+                Voice.bangla(w.bangla);
             }));
         document.getElementById('startBtn').addEventListener('click', () => {
             words = shuffle(config.words);
@@ -96,7 +96,7 @@ function mountWordQuizGame(container, data, subtitle) {
         });
         document.getElementById('hintBtn').addEventListener('click', onHintClick);
 
-        Voice.bangla(word.bangla, word.translit, word.say);
+        Voice.bangla(word.bangla);
     }
 
     function onOptionClick(btn, word) {
@@ -112,7 +112,7 @@ function mountWordQuizGame(container, data, subtitle) {
             setTimeout(advance, 1200);
         } else {
             btn.classList.add('wq-wrong');
-            Voice.english('Oops');
+            Voice.tryAgain();
             failCount++;
             setTimeout(() => btn.classList.remove('wq-wrong'), 500);
             if (failCount >= 3 && !hintShown) {

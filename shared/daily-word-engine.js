@@ -49,8 +49,7 @@ function mountDailyWordsGame(container, data, subtitle) {
     const nextBtn = container.querySelector('#nextBtn');
     nextBtn.addEventListener('click', nextStep);
 
-    function playBangla(w) { Voice.bangla(w.bangla, w.translit); }
-    function playEnglish(text) { Voice.english(text); }
+    function playBangla(w) { Voice.bangla(w.bangla); }
 
     function renderStep() {
         const step    = steps[currentStep];
@@ -148,7 +147,7 @@ function mountDailyWordsGame(container, data, subtitle) {
             setTimeout(nextStep, 1200);
         } else {
             el.classList.add('wrong');
-            playEnglish('Oops');
+            Voice.tryAgain();
             setTimeout(() => el.classList.remove('wrong'), 800);
         }
     }

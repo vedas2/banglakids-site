@@ -161,7 +161,7 @@ function mountMatchGame(container, data, subtitle) {
         content.querySelectorAll('.learn-row').forEach(row =>
             row.addEventListener('click', () => {
                 const w = words[+row.dataset.idx];
-                Voice.bangla(w.bangla, w.translit);
+                Voice.bangla(w.bangla);
             }));
     }
 
@@ -228,7 +228,7 @@ function mountMatchGame(container, data, subtitle) {
         if (selLeft === idx) { selLeft = null; return; }   // tap again to deselect
         selLeft = idx;
         el.classList.add('selected');
-        Voice.bangla(rounds[roundIdx][idx].bangla, rounds[roundIdx][idx].translit);
+        Voice.bangla(rounds[roundIdx][idx].bangla);
     }
 
     function onRightClick(e) {
@@ -259,7 +259,7 @@ function mountMatchGame(container, data, subtitle) {
             el.classList.add('wrong-flash');
             const leftEl = container.querySelector(`.match-item-left[data-li="${selLeft}"]`);
             leftEl.classList.add('wrong-flash');
-            Voice.english('Oops');
+            Voice.tryAgain();
             // Red stays until the child picks again (another right item, or
             // deselects/changes the left item); clearWrong() resets it to gray.
         }

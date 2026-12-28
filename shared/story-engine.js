@@ -91,12 +91,7 @@ function mountStoryGame(container, data, subtitle) {
     }
 
     function playPage(page) {
-        if (data.audioId) {
-            const n = pages.indexOf(page) + 1;
-            Voice.playStoryPage(`audio/stories/${data.audioId}-${n}.mp3`, page.bangla, page.translit);
-        } else {
-            Voice.playBanglaText(page.bangla, page.translit);
-        }
+        Voice.playClip(`audio/stories/${data.audioId}-${pages.indexOf(page) + 1}.mp3`);
     }
 
     function renderPage() {
@@ -123,7 +118,7 @@ function mountStoryGame(container, data, subtitle) {
 
     function renderQuiz(i) {
         const item = data.quiz[i];
-        const ask = () => Voice.playStoryPage(`audio/stories/${data.audioId}-q${i + 1}.mp3`, item.question, item.translit);
+        const ask = () => Voice.playClip(`audio/stories/${data.audioId}-q${i + 1}.mp3`);
         container.querySelector('#storyNav').style.display = 'none';
         content.innerHTML = `
             <div class="story-quiz">

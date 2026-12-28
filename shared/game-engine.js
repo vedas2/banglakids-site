@@ -171,7 +171,7 @@ function mountLetterGame(container, letters) {
 
     function playSound() {
         const data = letters[currentLetterIndex];
-        Voice.english(data.soundText);
+        Voice.letter(data.char);
         const el = container.querySelector('#animLetter');
         el.classList.remove('bouncing');
         void el.offsetWidth;

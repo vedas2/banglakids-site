@@ -29,10 +29,6 @@ function mountWordGame(container, data, subtitle) {
         return html;
     }
 
-    function playSound(text) {
-        Voice.english(text);
-    }
-
     function renderStep() {
         const step = data[currentStep];
         const content = container.querySelector('#gameContent');
@@ -54,8 +50,8 @@ function mountWordGame(container, data, subtitle) {
                     `).join('')}
                 </div>
             `;
-            content.querySelector('.big-letter').addEventListener('click', () => playSound(step.sound));
-            playSound(step.sound);
+            content.querySelector('.big-letter').addEventListener('click', () => Voice.letter(step.letter));
+            Voice.letter(step.letter);
 
         } else if (step.type === 'quiz') {
             nextBtn.style.display = 'none';
@@ -98,7 +94,7 @@ function mountWordGame(container, data, subtitle) {
             setTimeout(() => nextStep(), 1200);
         } else {
             element.classList.add('wrong');
-            playSound('Oops');
+            Voice.tryAgain();
             setTimeout(() => element.classList.remove('wrong'), 800);
         }
     }
