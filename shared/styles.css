@@ -781,3 +781,169 @@ canvas {
 }
 .wq-row-bangla { font-size: 1.6rem; color: #1b5e20; }
 .wq-row-head { border: none; background: none; font-size: 0.8rem; color: #888; cursor: default; padding-bottom: 0; }
+
+/* =============================================
+   Voice Reading Quiz Engine
+   ============================================= */
+.game-card.voice-quiz    { border-bottom-color: #e91e63; }
+.voice-quiz .card-letter { background: #fce4ec; }
+.voice-quiz .card-badge  { background: #fce4ec; color: #c2185b; }
+
+.vq-banner {
+    background: #fff3e0;
+    border-bottom: 2px solid #ffb74d;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    color: #e65100;
+    text-align: center;
+}
+.vq-banner-title { font-weight: bold; margin-bottom: 4px; }
+.vq-banner-cmd {
+    background: #fff8e1;
+    border-radius: 6px;
+    padding: 4px 6px;
+    margin-bottom: 6px;
+    word-break: break-all;
+    font-size: 0.72rem;
+    color: #333;
+}
+.vq-banner-retry {
+    background: #ef6c00;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.vq-screen {
+    justify-content: flex-start;
+    padding-top: 12px;
+    gap: 6px;
+}
+.vq-prompt {
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #c2185b;
+}
+.vq-bangla {
+    font-size: 4.8rem;
+    font-weight: bold;
+    color: #1b5e20;
+    line-height: 1.15;
+    margin: 10px 0 4px;
+}
+.vq-reveal {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.vq-hint-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff9c4;
+    border: 2px solid #fbc02d;
+    border-radius: 18px;
+    padding: 6px 16px;
+    animation: wqEmojiPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+.vq-hint-card.vq-hint-success {
+    background: #e8f5e9;
+    border-color: #4caf50;
+}
+.vq-hint-emoji { font-size: 2rem; line-height: 1; }
+.vq-hint-meaning { font-size: 1rem; font-weight: bold; color: #333; }
+
+.vq-mic-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 4px;
+}
+.vq-level-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(233, 30, 99, 0.25);
+    opacity: 0;
+    transition: transform 0.08s ease-out, opacity 0.12s ease-out;
+    pointer-events: none;
+}
+.vq-mic-btn {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(145deg, #ec407a, #d81b60);
+    color: white;
+    font-size: 2.6rem;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #ad1457, 0 10px 22px rgba(216, 27, 96, 0.3);
+    transition: transform 0.12s, box-shadow 0.12s, background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.vq-mic-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #ad1457; }
+.vq-mic-btn.vq-listening {
+    background: linear-gradient(145deg, #ff5252, #d32f2f);
+    box-shadow: 0 6px 0 #b71c1c, 0 0 0 8px rgba(255, 82, 82, 0.2);
+}
+.vq-mic-btn.vq-checking {
+    background: linear-gradient(145deg, #42a5f5, #1e88e5);
+    box-shadow: 0 6px 0 #1565c0;
+    cursor: wait;
+}
+.vq-mic-btn.vq-success {
+    background: linear-gradient(145deg, #66bb6a, #43a047);
+    box-shadow: 0 6px 0 #2e7d32;
+}
+
+.vq-status {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #444;
+    min-height: 24px;
+    margin-top: 6px;
+}
+.vq-heard {
+    font-size: 0.9rem;
+    color: #777;
+    min-height: 20px;
+}
+
+.vq-actions {
+    margin-top: auto;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+.vq-chip {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    background: #f5f5f5;
+    border: 2px solid #e0e0e0;
+    border-radius: 18px;
+    color: #555;
+    cursor: pointer;
+}
+.vq-chip:active { transform: scale(0.95); }
+.vq-chip-ok {
+    background: #e8f5e9;
+    border-color: #a5d6a7;
+    color: #2e7d32;
+}

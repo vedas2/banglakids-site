@@ -113,6 +113,18 @@ const REGISTRY = [
         subtitle: 'Daily Words'
     },
     {
+        id: 'voice-quiz-daily',
+        title: 'পড়ে শোনাও',
+        titleEn: 'Read Aloud · Daily Words',
+        engine: 'voice-quiz',
+        dataVar: 'DAILY_WORDS',
+        letter: '🎤',
+        badge: '10 Words · Voice Quiz',
+        colorClass: 'voice-quiz',
+        layout: 'full',
+        subtitle: 'Read Aloud · Daily Words'
+    },
+    {
         id: 'story-monkey-emoji',
         title: 'কৌতূহলী বানর',
         titleEn: 'Curious Monkey',
