@@ -427,6 +427,7 @@ canvas {
 .game-card.daily      { border-bottom-color: #43a047; }
 .game-card.story      { border-bottom-color: #795548; }
 .game-card.story2     { border-bottom-color: #00acc1; }
+.game-card.story3     { border-bottom-color: #c2185b; }
 .game-card.match      { border-bottom-color: #7b1fa2; }
 .game-card.word-quiz     { border-bottom-color: #ef6c00; }
 .game-card.word-quiz-2   { border-bottom-color: #7b1fa2; }
@@ -452,6 +453,7 @@ canvas {
 .daily      .card-letter { background: #f1f8e9; }
 .story      .card-letter { background: #efebe9; }
 .story2     .card-letter { background: #e0f7fa; }
+.story3     .card-letter { background: #fce4ec; }
 .match      .card-letter { background: #f3e5f5; }
 .word-quiz  .card-letter { background: #fff3e0; }
 .word-quiz-2 .card-letter { background: #f3e5f5; }
@@ -478,6 +480,7 @@ canvas {
 .daily      .card-badge { background: #f1f8e9; color: #43a047; }
 .story      .card-badge { background: #efebe9; color: #795548; }
 .story2     .card-badge { background: #e0f7fa; color: #00acc1; }
+.story3     .card-badge { background: #fce4ec; color: #c2185b; }
 .match      .card-badge { background: #f3e5f5; color: #7b1fa2; }
 .word-quiz  .card-badge { background: #fff3e0; color: #ef6c00; }
 .word-quiz-2 .card-badge { background: #f3e5f5; color: #7b1fa2; }

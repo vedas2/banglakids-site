@@ -137,6 +137,18 @@ const REGISTRY = [
         subtitle: 'My City Kolkata'
     },
     {
+        id: 'story-thakurmar-jhuli',
+        title: 'ঠাকুরমার ঝুলি',
+        titleEn: 'Folk Tales · Tuntuni',
+        engine: 'story',
+        dataVar: 'STORY_THAKURMAR_JHULI',
+        letter: '🐦',
+        badge: '8 Pages + Quiz',
+        colorClass: 'story3',
+        layout: 'full',
+        subtitle: 'ঠাকুরমার ঝুলি · টুনটুনি আর বিড়াল'
+    },
+    {
         id: 'daily-words-2',
         title: 'শব্দ মেলাও',
         titleEn: 'Match the Words',
