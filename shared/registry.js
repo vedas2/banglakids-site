@@ -221,6 +221,18 @@ const REGISTRY = [
         subtitle: 'Counting 1-10'
     },
     {
+        id: 'fruits-vegetables',
+        title: 'ফল ও সবজি',
+        titleEn: 'Fruits & Vegetables',
+        engine: 'bazaar',
+        dataVar: 'FRUITS_VEGETABLES',
+        letter: '🧺',
+        badge: '12 Words · Bazaar Game',
+        colorClass: 'bazaar',
+        layout: 'full',
+        subtitle: 'ফল ও সবজি · Bazaar'
+    },
+    {
         id: 'printables',
         title: 'মুদ্রণযোগ্য',
         titleEn: 'Printables',

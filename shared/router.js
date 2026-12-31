@@ -33,6 +33,8 @@ function navigate(hash) {
                 currentUnmount = mountWordQuizGame(app, data, game.subtitle);
             } else if (game.engine === 'voice-quiz') {
                 currentUnmount = mountVoiceQuizGame(app, data, game.subtitle);
+            } else if (game.engine === 'bazaar') {
+                currentUnmount = mountBazaarGame(app, data, game.subtitle);
             } else if (game.engine === 'book') {
                 currentUnmount = mountBook(app, data);
             } else if (game.engine === 'printables') {

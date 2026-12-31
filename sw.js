@@ -1,7 +1,7 @@
 // Service worker: precaches the app shell so BanglaKids works fully offline.
 // Bump CACHE_VERSION whenever any precached file changes so installed copies update.
 // (scripts/check.py verifies this list matches the files on disk.)
-const CACHE_VERSION = "v19";
+const CACHE_VERSION = "v22";
 const CACHE_NAME = "banglakids-" + CACHE_VERSION;
 
 const PRECACHE = [
@@ -15,6 +15,7 @@ const PRECACHE = [
   "data/daily-words-4.js",
   "data/daily-words.js",
   "data/days-of-week.js",
+  "data/fruits-vegetables.js",
   "data/group1.js",
   "data/group2.js",
   "data/group3.js",
@@ -28,6 +29,7 @@ const PRECACHE = [
   "data/story-monkey-emoji.js",
   "data/story-thakurmar-jhuli.js",
   "data/vowels.js",
+  "shared/bazaar-game-engine.js",
   "shared/book-engine.js",
   "shared/daily-word-engine.js",
   "shared/game-engine.js",
@@ -157,6 +159,21 @@ const PRECACHE = [
   "audio/words/আট.mp3",
   "audio/words/নয়.mp3",
   "audio/words/দশ.mp3",
+  "audio/words/আম.mp3",
+  "audio/words/কলা.mp3",
+  "audio/words/আপেল.mp3",
+  "audio/words/আঙুর.mp3",
+  "audio/words/তরমুজ.mp3",
+  "audio/words/কমলা.mp3",
+  "audio/words/আলু.mp3",
+  "audio/words/টমেটো.mp3",
+  "audio/words/গাজর.mp3",
+  "audio/words/বেগুন.mp3",
+  "audio/words/পেঁয়াজ.mp3",
+  "audio/words/শসা.mp3",
+  "audio/words/চলো ফলের দোকানে! ফর্দ দেখে তিনটি ফল থলিতে ভরো।.mp3",
+  "audio/words/এবার সবজির দোকান! ফর্দ দেখে তিনটি সবজি থলিতে ভরো।.mp3",
+  "audio/words/এবার বড় বাজার! গুনে গুনে ফর্দের ফল আর সবজি থলিতে ভরো।.mp3",
   "audio/words/আবার চেষ্টা করো.mp3",
   "images/a.png",
   "images/aa.png",

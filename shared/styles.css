@@ -947,3 +947,498 @@ canvas {
     border-color: #a5d6a7;
     color: #2e7d32;
 }
+
+/* =============================================
+   Bazaar Shopping Game Engine (ফল ও সবজি)
+   ============================================= */
+.game-card.bazaar    { border-bottom-color: #ef6c00; }
+.bazaar .card-letter { background: #fff3e0; }
+.bazaar .card-badge  { background: #fff3e0; color: #e65100; }
+
+.bz-container { background: #fffdf7; }
+.bz-progress-fill { background: #ff8f00; }
+.bz-level-indicator {
+    padding: 10px 44px 6px;
+    font-size: 0.85rem;
+    color: #795548;
+    flex: none;
+}
+
+.bz-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.bz-hint-btn {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-size: 0.72rem;
+    background: #fff3e0;
+    color: #e65100;
+    border: 1.5px solid #ffcc80;
+    border-radius: 12px;
+    padding: 3px 9px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 20;
+    font-family: inherit;
+}
+.bz-hint-btn.bz-hint-pulse {
+    animation: bzHintPulse 0.9s ease-in-out infinite;
+    background: #ffe0b2;
+    border-color: #fb8c00;
+}
+@keyframes bzHintPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.bz-awning {
+    width: 100%;
+    height: 26px;
+    flex: none;
+    overflow: hidden;
+}
+.bz-awning svg { width: 100%; height: 100%; display: block; }
+
+/* Learn stalls */
+.bz-stall-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 8px 16px 4px;
+    flex: none;
+}
+.bz-stall-tab {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 14px;
+    border: 2px solid #ffe0b2;
+    background: #fff8e1;
+    color: #e65100;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.18s, color 0.18s, transform 0.12s;
+}
+.bz-stall-tab.active {
+    background: #ff8f00;
+    color: white;
+    border-color: #ef6c00;
+    box-shadow: 0 3px 0 #e65100;
+}
+
+.bz-tap-hint {
+    font-size: 0.78rem;
+    color: #8d6e63;
+    font-weight: bold;
+    margin: 4px 12px 6px;
+    min-height: 18px;
+    flex: none;
+}
+
+.bz-learn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 2px 16px 8px;
+    flex: 1;
+    align-content: start;
+    overflow-y: auto;
+}
+.bz-learn-crate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #fff8e1;
+    border: 2px solid #f5c16c;
+    border-bottom: 5px solid #d79a3b;
+    border-radius: 16px;
+    padding: 9px 8px 7px;
+    cursor: pointer;
+    position: relative;
+    font-family: inherit;
+    transition: transform 0.15s, background 0.15s;
+}
+.bz-learn-crate:active { transform: scale(0.94); }
+.bz-learn-crate.bz-speaking {
+    background: #fff3cd;
+    border-color: #ff8f00;
+    transform: scale(1.04);
+}
+.bz-crate-spk {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 0.82rem;
+    opacity: 0.65;
+}
+.bz-learn-emoji { font-size: 2.35rem; line-height: 1.1; }
+.bz-learn-bn    { font-size: 1.32rem; font-weight: bold; color: #2e7d32; margin-top: 2px; }
+.bz-learn-sub   { font-size: 0.76rem; color: #795548; }
+
+.bz-go-btn {
+    margin: 6px 0 14px;
+    padding: 12px 0;
+    font-size: 1.12rem;
+    flex: none;
+}
+
+/* Shopping list notepad */
+.bz-list-wrap {
+    padding: 6px 14px 0;
+    flex: none;
+}
+.bz-notepad {
+    background: #fffde7;
+    border: 2px dashed #e0c068;
+    border-radius: 14px;
+    padding: 8px 8px 9px;
+    position: relative;
+    box-shadow: 0 3px 10px rgba(121, 85, 72, 0.1);
+}
+.bz-pin {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff8a80, #d32f2f);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.bz-notepad-title {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #8d6e63;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+}
+.bz-list-items {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+}
+.bz-list-items.bz-cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+}
+.bz-list-items.bz-cols-3 .bz-list-chip { padding: 5px 4px; gap: 2px; }
+.bz-list-items.bz-cols-3 .bz-chip-word { font-size: 0.88rem; }
+.bz-list-items.bz-cols-3 .bz-chip-spk  { font-size: 0.72rem; }
+.bz-list-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    background: white;
+    border: 2px solid #ffe082;
+    border-radius: 10px;
+    padding: 5px 6px;
+    color: #3e2723;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.bz-list-chip:active,
+.bz-list-chip.bz-chip-pop { transform: scale(0.95); border-color: #ff8f00; }
+.bz-list-chip.bz-done {
+    background: #e8f5e9;
+    border-color: #66bb6a;
+    color: #2e7d32;
+}
+.bz-list-chip.bz-done .bz-chip-word {
+    text-decoration: line-through;
+    opacity: 0.75;
+}
+.bz-chip-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.bz-chip-check { font-size: 0.88rem; flex: none; }
+.bz-chip-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.1;
+    min-width: 0;
+}
+.bz-chip-word {
+    font-weight: bold;
+    font-size: 0.96rem;
+    white-space: nowrap;
+}
+.bz-chip-sub {
+    font-size: 0.66rem;
+    color: #8d6e63;
+    white-space: nowrap;
+}
+.bz-chip-qty {
+    font-size: 0.7rem;
+    font-weight: bold;
+    background: #ffecb3;
+    color: #e65100;
+    padding: 1px 5px;
+    border-radius: 6px;
+    flex: none;
+}
+.bz-list-chip.bz-done .bz-chip-qty {
+    background: #c8e6c9;
+    color: #1b5e20;
+}
+.bz-chip-spk { font-size: 0.78rem; opacity: 0.65; flex: none; }
+
+/* Feedback pill + instruction speaker */
+.bz-feedback-bar {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px;
+    flex: none;
+}
+.bz-prompt-spk {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #ffcc80;
+    background: #fff8e1;
+    font-size: 0.85rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s, background 0.15s;
+}
+.bz-prompt-spk:active { transform: scale(0.9); }
+.bz-prompt-spk.bz-spk-pop {
+    background: #ffe0b2;
+    border-color: #ff8f00;
+    transform: scale(1.12);
+}
+.bz-feedback-pill {
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 3px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.bz-fb-good { background: #e8f5e9; color: #2e7d32; }
+.bz-fb-oops { background: #ffebee; color: #c62828; }
+.bz-fb-info { background: #fff3e0; color: #e65100; }
+
+/* Wooden stall shelves */
+.bz-shelves {
+    flex: 1;
+    padding: 2px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 6px;
+    min-height: 0;
+}
+.bz-shelf-row {
+    position: relative;
+    padding-bottom: 10px;
+}
+.bz-shelf-crates {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 0 4px;
+    position: relative;
+    z-index: 2;
+}
+.bz-shelf-crates.bz-cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+}
+.bz-shelf-plank {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 13px;
+    background: linear-gradient(180deg, #d7a160 0%, #b37435 100%);
+    border-radius: 6px;
+    box-shadow: 0 4px 0 #8d5524;
+    z-index: 1;
+}
+.bz-crate-btn {
+    background: linear-gradient(180deg, #fff8e7 0%, #f7dfb5 100%);
+    border: 2px solid #d4a359;
+    border-bottom: 4px solid #b37b32;
+    border-radius: 14px 14px 8px 8px;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.25s;
+}
+.bz-cols-4 .bz-crate-btn { height: 74px; }
+.bz-crate-btn:active { transform: scale(0.9); }
+.bz-produce-emoji {
+    font-size: 2.65rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.12));
+}
+.bz-cols-4 .bz-produce-emoji { font-size: 2.15rem; }
+.bz-crate-btn.bz-picked {
+    opacity: 0.3;
+    transform: scale(0.94);
+    cursor: default;
+}
+.bz-crate-btn.bz-shake {
+    animation: bzWiggle 0.4s ease;
+    border-color: #ef5350;
+    background: #ffebee;
+}
+@keyframes bzWiggle {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px) rotate(-3deg); }
+    75% { transform: translateX(6px) rotate(3deg); }
+}
+
+/* Woven bazaar bag */
+.bz-bag-zone {
+    height: 142px;
+    flex: none;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 12px;
+    background: linear-gradient(180deg, transparent 0%, #f1f8e9 45%, #dcedc8 100%);
+}
+.bz-bag-wrap {
+    position: relative;
+    width: 190px;
+    height: 110px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.bz-bag-wrap.bz-bag-bounce {
+    animation: bzBagPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes bzBagPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.1, 0.92); }
+    100% { transform: scale(1); }
+}
+.bz-bag-peeking {
+    position: absolute;
+    bottom: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+.bz-bag-peeking span {
+    font-size: 1.95rem;
+    line-height: 1;
+    margin: 0 -2px;
+    animation: bzPopIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes bzPopIn {
+    from { transform: translateY(16px) scale(0.4); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+.bz-bag-svg {
+    width: 180px;
+    height: 90px;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.16));
+}
+.bz-bag-counter {
+    position: absolute;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    background: rgba(255, 255, 255, 0.93);
+    color: #5d4037;
+    font-weight: bold;
+    font-size: 0.85rem;
+    padding: 3px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Flying produce animation */
+.bz-flying-item {
+    position: fixed;
+    font-size: 2.7rem;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.46s ease;
+}
+
+/* Trip complete overlay */
+.bz-trip-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 253, 247, 0.95);
+    z-index: 15;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.bz-trip-overlay.bz-show { display: flex; }
+.bz-overlay-icons { font-size: 3.4rem; }
+.bz-overlay-title { font-size: 2.2rem; font-weight: bold; color: #2e7d32; margin: 8px 0 4px; }
+.bz-overlay-sub   { font-size: 1rem; color: #555; margin-bottom: 22px; }
+.bz-overlay-btn   { margin: 0; width: 78%; }
+
+/* Final reward screen */
+.bz-reward {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px 20px;
+}
+.bz-reward-stars  { font-size: 3.4rem; margin-bottom: 6px; }
+.bz-reward-title  { font-size: 2.3rem; font-weight: bold; color: #1b5e20; margin-bottom: 6px; }
+.bz-reward-sub    { font-size: 1rem; color: #555; margin-bottom: 18px; }
+.bz-reward-bag    { margin-bottom: 22px; }
+.bz-reward-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+.bz-btn-replay {
+    margin: 0;
+    background-color: #ff8f00;
+    box-shadow: 0 4px 0 #e65100;
+}
+.bz-btn-home { margin: 0; }
