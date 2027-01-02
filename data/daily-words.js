@@ -3,7 +3,7 @@ window.DAILY_WORDS = {
     words: [
         { bangla: "জল",    english: "Water",  translit: "Jol",    emoji: "💧" },
         { bangla: "খাবার", english: "Food",   translit: "Khabar", emoji: "🍛" },
-        { bangla: "ঘুম",   english: "Sleep",  translit: "Ghum",   emoji: "😴" },
+        { bangla: "ঘুম",   english: "Sleep",  translit: "Ghum",   emoji: "😴", accept: ["খুম"] },
         { bangla: "বাড়ি",  english: "Home",   translit: "Bari",   emoji: "🏡" },
         { bangla: "মা",    english: "Mother", translit: "Ma",     emoji: "👩" },
         { bangla: "বাবা",  english: "Father", translit: "Baba",   emoji: "👨" },

@@ -19,6 +19,14 @@ const SpeechInput = (() => {
         ).replace(/\/+$/, '');
     }
 
+    function getDefaultApiUrl() {
+        return DEFAULT_API_URL;
+    }
+
+    function isCustomApiUrl() {
+        return !!(window.STT_API_URL || localStorage.getItem(STORAGE_KEY));
+    }
+
     function setApiUrl(url) {
         if (url && url.trim()) {
             localStorage.setItem(STORAGE_KEY, url.trim().replace(/\/+$/, ''));
@@ -41,6 +49,43 @@ const SpeechInput = (() => {
         try {
             const res = await fetch(`${getApiUrl()}/health`, {
                 method: 'GET',
+                signal: controller.signal,
+            });
+            if (!res.ok) return { ok: false, status: res.status };
+            const data = await res.json();
+            return { ok: data.status === 'ok', ...data };
+        } catch (err) {
+            return { ok: false, error: err.name === 'AbortError' ? 'timeout' : 'unreachable' };
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    async function enableServer(timeoutMs = 120000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const res = await fetch(`${getApiUrl()}/enable`, {
+                method: 'POST',
+                signal: controller.signal,
+            });
+            if (!res.ok) return { ok: false, status: res.status };
+            const data = await res.json();
+            return { ok: data.status === 'ok', ...data };
+        } catch (err) {
+            return { ok: false, error: err.name === 'AbortError' ? 'timeout' : 'unreachable' };
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    async function disableServer(timeoutMs = 5000, { keepalive = false } = {}) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const res = await fetch(`${getApiUrl()}/disable`, {
+                method: 'POST',
+                keepalive,
                 signal: controller.signal,
             });
             if (!res.ok) return { ok: false, status: res.status };
@@ -278,9 +323,13 @@ const SpeechInput = (() => {
 
     return {
         getApiUrl,
+        getDefaultApiUrl,
+        isCustomApiUrl,
         setApiUrl,
         isSupported,
         checkHealth,
+        enableServer,
+        disableServer,
         recordUtterance,
         stopRecording,
         cancel,

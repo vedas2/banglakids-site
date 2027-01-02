@@ -11,19 +11,30 @@ function mountVoiceQuizGame(container, data, subtitle) {
     let words = shuffle(rawWords);
     let currentIdx = 0;
     let attempts = 0;
-    let hintLevel = 0;       // 0 = none, 1 = emoji+meaning, 2 = audio+translit
-    let state = 'idle';      // idle | listening | checking | success
+    let hintLevel = 0;          // 0 = none, 1 = emoji+meaning, 2 = audio+translit
+    let state = 'idle';         // idle | listening | checking | success
     let score = 0;
     let unmounted = false;
     let advanceTimer = null;
-    let serverReady = true;
+
+    // Voice backend state: 'checking' | 'standby' | 'starting' | 'ready' | 'unavailable'
+    let voiceState = 'checking';
+    let setupExpanded = false;
+    let setupHintMsg = '';
+
+    const ua = navigator.userAgent || '';
+    const isTouchMobile = /iPad|iPhone|iPod|Android/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isMac = !isTouchMobile && /Mac/i.test(navigator.platform || ua);
+    const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+    const isHttps = location.protocol === 'https:';
 
     container.innerHTML = `
         <div class="game-container" id="gameBox">
             <a href="#home" class="btn-back">✖</a>
             <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
             <div class="level-indicator" id="levelIndicator">${subtitle || 'Read Aloud'}</div>
-            <div id="serverBanner" class="vq-banner" style="display:none;"></div>
+            <div id="voicePanel" class="vq-panel" style="display:none;"></div>
             <div id="gameContent" class="screen active vq-screen"></div>
         </div>
     `;
@@ -31,7 +42,7 @@ function mountVoiceQuizGame(container, data, subtitle) {
     const gameBox      = document.getElementById('gameBox');
     const progressFill = document.getElementById('progressFill');
     const levelInd     = document.getElementById('levelIndicator');
-    const serverBanner = document.getElementById('serverBanner');
+    const voicePanel   = document.getElementById('voicePanel');
     const gameContent  = document.getElementById('gameContent');
 
     function shuffle(arr) {
@@ -43,23 +54,280 @@ function mountVoiceQuizGame(container, data, subtitle) {
         return a;
     }
 
-    async function verifyServer() {
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function syncMicIdlePrompt() {
+        const statusEl = document.getElementById('statusText');
+        const micBtn = document.getElementById('micBtn');
+        if (!statusEl || !micBtn || state !== 'idle') return;
+
+        micBtn.classList.toggle('vq-mic-dim', voiceState !== 'ready');
+
+        if (voiceState === 'ready') {
+            statusEl.textContent = 'Tap the mic and say the word';
+        } else if (voiceState === 'standby') {
+            statusEl.textContent = 'Check "Enable voice" above or tap the mic to start';
+        } else if (voiceState === 'starting') {
+            statusEl.textContent = 'Starting local Bangla voice engine…';
+        } else if (voiceState === 'unavailable') {
+            statusEl.textContent = 'Voice setup needed above (or use ✓ Got it)';
+        }
+    }
+
+    function renderVoicePanel() {
+        if (unmounted) return;
+        if (voiceState === 'checking') {
+            voicePanel.style.display = 'none';
+            return;
+        }
+
+        voicePanel.style.display = 'block';
+        voicePanel.className = `vq-panel vq-panel-${voiceState}`;
+
+        const checked = (voiceState === 'ready' || voiceState === 'starting') ? 'checked' : '';
+        const disabled = voiceState === 'starting' ? 'disabled' : '';
+
+        let statusBadge = '';
+        if (voiceState === 'ready') {
+            statusBadge = '<span class="vq-badge vq-badge-ready">● Voice ready</span>';
+        } else if (voiceState === 'starting') {
+            statusBadge = '<span class="vq-badge vq-badge-starting">⏳ Starting…</span>';
+        } else if (voiceState === 'standby') {
+            statusBadge = '<span class="vq-badge vq-badge-standby">Background service ready</span>';
+        } else {
+            statusBadge = `
+                <button class="vq-panel-link" id="toggleSetupBtn" type="button">
+                    ${setupExpanded ? 'Hide setup ▴' : 'How to set up ▾'}
+                </button>
+                <button class="vq-panel-retry" id="retryServerBtn" type="button">Retry</button>
+            `;
+        }
+
+        let detailsHtml = '';
+        if (voiceState === 'unavailable' && setupExpanded) {
+            const safariHttpsWarning = (isSafari && isHttps && !SpeechInput.isCustomApiUrl())
+                ? `<div class="vq-setup-note vq-setup-warn">
+                       <strong>Safari note:</strong> Safari blocks <code>http://localhost</code> from HTTPS pages.
+                       Open BanglaKids locally (<code>http://localhost:8000</code>), use Chrome on Mac, or connect an HTTPS voice server below.
+                   </div>`
+                : '';
+
+            const installBlock = isTouchMobile
+                ? `<div class="vq-setup-step">
+                       <strong>No voice server connected on this device.</strong>
+                       You can play right now using <em>Hint</em>, <em>Hear it</em>, and <em>✓ Got it</em>.
+                   </div>
+                   <div class="vq-setup-step">
+                       <strong>To enable voice checking:</strong>
+                       <ul>
+                           <li><strong>On a Mac:</strong> clone BanglaKids, install Python 3, and run <code>sh scripts/install-voice-service.sh</code> once (auto-starts in background).</li>
+                           <li><strong>On this device:</strong> connect to a hosted HTTPS Bangla STT server URL below.</li>
+                       </ul>
+                   </div>`
+                : `<div class="vq-setup-step">
+                       <strong>${isMac ? 'One-time Mac setup (auto-starts in background):' : 'Local setup (requires Python 3):'}</strong>
+                       <div class="vq-cmd-row">
+                           <code id="installCmdText">${isMac ? 'sh scripts/install-voice-service.sh' : 'sh scripts/run-local.sh'}</code>
+                           <button class="vq-copy-btn" id="copyCmdBtn" type="button">Copy</button>
+                       </div>
+                       <div class="vq-setup-sub">
+                           Installs Python dependencies and downloads the offline Bangla speech model (~778 MB, once).
+                           ${isMac ? 'Starts automatically on login and unloads when you leave this card. Or run <code>sh scripts/run-local.sh</code> for one session.' : ''}
+                       </div>
+                   </div>`;
+
+            const currentUrl = SpeechInput.getApiUrl();
+            const isCustom = SpeechInput.isCustomApiUrl();
+
+            detailsHtml = `
+                <div class="vq-setup-body">
+                    ${setupHintMsg ? `<div class="vq-setup-note">${escapeHtml(setupHintMsg)}</div>` : ''}
+                    ${safariHttpsWarning}
+                    ${installBlock}
+                    <div class="vq-setup-step vq-url-section">
+                        <label class="vq-url-label" for="sttUrlInput">Voice server URL (optional, for another host):</label>
+                        <div class="vq-url-row">
+                            <input id="sttUrlInput" class="vq-url-input" type="url"
+                                value="${escapeHtml(currentUrl)}"
+                                placeholder="https://your-stt-host or http://localhost:8001" />
+                            <button class="vq-panel-retry" id="saveUrlBtn" type="button">Connect</button>
+                            ${isCustom ? '<button class="vq-copy-btn" id="resetUrlBtn" type="button">Reset</button>' : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (voiceState === 'starting') {
+            detailsHtml = `
+                <div class="vq-setup-sub" style="margin-top:4px;">
+                    Loading offline Bangla speech model… (a few seconds; first download may take ~1 min)
+                </div>
+            `;
+        }
+
+        voicePanel.innerHTML = `
+            <div class="vq-panel-row">
+                <label class="vq-enable-label">
+                    <input type="checkbox" id="enableVoiceChk" ${checked} ${disabled} />
+                    <span>Enable voice</span>
+                </label>
+                <div class="vq-panel-right">${statusBadge}</div>
+            </div>
+            ${detailsHtml}
+        `;
+
+        const chk = document.getElementById('enableVoiceChk');
+        if (chk) {
+            chk.addEventListener('change', onEnableToggle);
+        }
+        const toggleBtn = document.getElementById('toggleSetupBtn');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                setupExpanded = !setupExpanded;
+                renderVoicePanel();
+            });
+        }
+        const retryBtn = document.getElementById('retryServerBtn');
+        if (retryBtn) {
+            retryBtn.addEventListener('click', () => {
+                setupHintMsg = '';
+                verifyServer();
+            });
+        }
+        const copyBtn = document.getElementById('copyCmdBtn');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+                const cmdEl = document.getElementById('installCmdText');
+                const cmd = cmdEl ? cmdEl.textContent : '';
+                if (navigator.clipboard && cmd) {
+                    navigator.clipboard.writeText(cmd).then(() => {
+                        copyBtn.textContent = 'Copied!';
+                        setTimeout(() => { if (!unmounted) copyBtn.textContent = 'Copy'; }, 1500);
+                    }).catch(() => {});
+                }
+            });
+        }
+        const saveUrlBtn = document.getElementById('saveUrlBtn');
+        if (saveUrlBtn) {
+            saveUrlBtn.addEventListener('click', () => {
+                const input = document.getElementById('sttUrlInput');
+                const val = input ? input.value.trim() : '';
+                SpeechInput.setApiUrl(val);
+                setupHintMsg = '';
+                verifyServer({ autoEnable: true });
+            });
+        }
+        const resetUrlBtn = document.getElementById('resetUrlBtn');
+        if (resetUrlBtn) {
+            resetUrlBtn.addEventListener('click', () => {
+                SpeechInput.setApiUrl('');
+                setupHintMsg = '';
+                verifyServer();
+            });
+        }
+
+        syncMicIdlePrompt();
+    }
+
+    async function enableVoiceEngine() {
+        voiceState = 'starting';
+        setupHintMsg = '';
+        renderVoicePanel();
+
+        const res = await SpeechInput.enableServer();
+        if (unmounted) return false;
+
+        if (res.ok && res.ready) {
+            voiceState = 'ready';
+            setupExpanded = false;
+            renderVoicePanel();
+            return true;
+        }
+
+        // If /enable returned 404 (older server without /enable), check if /health is ready.
+        if (res.status === 404) {
+            const h = await SpeechInput.checkHealth();
+            if (unmounted) return false;
+            if (h.ok) {
+                voiceState = 'ready';
+                renderVoicePanel();
+                return true;
+            }
+        }
+
+        voiceState = 'unavailable';
+        setupExpanded = true;
+        setupHintMsg = res.error === 'timeout'
+            ? 'Voice engine is still starting or downloading the model — tap Retry in a moment.'
+            : 'Could not reach the local voice service. Run the one-time setup below, then tap Retry.';
+        renderVoicePanel();
+        return false;
+    }
+
+    async function onEnableToggle(e) {
+        const wantEnabled = e.target.checked;
+        if (wantEnabled) {
+            const health = await SpeechInput.checkHealth();
+            if (unmounted) return;
+            if (!health.ok) {
+                voiceState = 'unavailable';
+                setupExpanded = true;
+                setupHintMsg = 'Browsers cannot launch local programs directly — run this one-time setup to auto-start voice in the background:';
+                renderVoicePanel();
+                return;
+            }
+            if (health.ready) {
+                voiceState = 'ready';
+                setupExpanded = false;
+                renderVoicePanel();
+                return;
+            }
+            await enableVoiceEngine();
+        } else {
+            SpeechInput.cancel();
+            if (state === 'listening') setMicVisual('idle');
+            await SpeechInput.disableServer();
+            if (unmounted) return;
+            const health = await SpeechInput.checkHealth();
+            if (unmounted) return;
+            voiceState = health.ok ? (health.ready ? 'ready' : 'standby') : 'unavailable';
+            renderVoicePanel();
+        }
+    }
+
+    async function verifyServer({ autoEnable = false } = {}) {
         const health = await SpeechInput.checkHealth();
         if (unmounted) return;
-        serverReady = !!health.ok;
-        if (serverReady) {
-            serverBanner.style.display = 'none';
-            serverBanner.innerHTML = '';
-        } else {
-            serverBanner.style.display = 'block';
-            serverBanner.innerHTML = `
-                <div class="vq-banner-title">Local voice server not running</div>
-                <div class="vq-banner-cmd"><code>api/.venv/bin/uvicorn api.stt_server:app --port 8001</code></div>
-                <button class="vq-banner-retry" id="retryServerBtn">Retry Connection</button>
-            `;
-            const retryBtn = document.getElementById('retryServerBtn');
-            if (retryBtn) retryBtn.addEventListener('click', verifyServer);
+
+        if (!health.ok) {
+            voiceState = 'unavailable';
+            // Show setup guide right away on desktop so fresh installs know what to run;
+            // keep compact on small touch devices until tapped.
+            if (!setupExpanded && !isTouchMobile) setupExpanded = true;
+            renderVoicePanel();
+            return;
         }
+
+        if (health.ready) {
+            voiceState = 'ready';
+            setupExpanded = false;
+            renderVoicePanel();
+            return;
+        }
+
+        if (health.loading || autoEnable) {
+            await enableVoiceEngine();
+            return;
+        }
+
+        voiceState = 'standby';
+        setupExpanded = false;
+        renderVoicePanel();
     }
 
     function updateProgress() {
@@ -111,6 +379,8 @@ function mountVoiceQuizGame(container, data, subtitle) {
             Voice.stop();
             advance();
         });
+
+        syncMicIdlePrompt();
     }
 
     function setMicVisual(newState, statusMsg) {
@@ -121,7 +391,9 @@ function mountVoiceQuizGame(container, data, subtitle) {
         const levelRing = document.getElementById('levelRing');
         if (!micBtn) return;
 
-        micBtn.className = 'vq-mic-btn' + (newState !== 'idle' ? ` vq-${newState}` : '');
+        micBtn.className = 'vq-mic-btn'
+            + (newState !== 'idle' ? ` vq-${newState}` : '')
+            + (newState === 'idle' && voiceState !== 'ready' ? ' vq-mic-dim' : '');
         if (newState === 'listening') {
             micIcon.textContent = '⏹';
         } else if (newState === 'checking') {
@@ -189,6 +461,43 @@ function mountVoiceQuizGame(container, data, subtitle) {
             return;
         }
 
+        if (voiceState === 'starting') {
+            setMicVisual('idle', 'Starting local Bangla voice engine…');
+            return;
+        }
+
+        // If the background service is sleeping, wake it up on demand when tapped.
+        if (voiceState === 'standby') {
+            const ok = await enableVoiceEngine();
+            if (ok && !unmounted) {
+                setMicVisual('idle', 'Voice ready! Tap the mic and say the word');
+            }
+            return;
+        }
+
+        // If not connected yet, do a quick re-check before failing so newly started servers connect seamlessly.
+        if (voiceState !== 'ready') {
+            const health = await SpeechInput.checkHealth();
+            if (unmounted) return;
+            if (health.ok && health.ready) {
+                voiceState = 'ready';
+                setupExpanded = false;
+                renderVoicePanel();
+            } else if (health.ok) {
+                const ok = await enableVoiceEngine();
+                if (ok && !unmounted) {
+                    setMicVisual('idle', 'Voice ready! Tap the mic and say the word');
+                }
+                return;
+            } else {
+                voiceState = 'unavailable';
+                setupExpanded = true;
+                renderVoicePanel();
+                setMicVisual('idle', 'Set up voice above, or tap ✓ Got it');
+                return;
+            }
+        }
+
         const word = words[currentIdx];
         const heardEl = document.getElementById('heardText');
         if (heardEl) heardEl.textContent = '';
@@ -234,7 +543,7 @@ function mountVoiceQuizGame(container, data, subtitle) {
 
         if (result.error) {
             verifyServer();
-            setMicVisual('idle', 'Could not reach local voice server.');
+            setMicVisual('idle', 'Voice server disconnected — check setup above.');
             return;
         }
 
@@ -320,14 +629,24 @@ function mountVoiceQuizGame(container, data, subtitle) {
         Voice.confetti();
     }
 
+    function unloadOnExit() {
+        if (voiceState === 'ready' || voiceState === 'starting') {
+            SpeechInput.disableServer(3000, { keepalive: true });
+        }
+    }
+
+    window.addEventListener('pagehide', unloadOnExit);
+
     verifyServer();
     renderWord();
 
     return function unmount() {
         unmounted = true;
+        window.removeEventListener('pagehide', unloadOnExit);
         if (advanceTimer) clearTimeout(advanceTimer);
         SpeechInput.cancel();
         Voice.stop();
+        unloadOnExit();
         container.innerHTML = '';
     };
 }
